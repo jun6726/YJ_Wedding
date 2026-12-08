@@ -192,8 +192,8 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
     .hero-quote{font-size:calc(clamp(3.3rem,15vw,4rem) - 10px);}
   }
   /*//2026.12.09 by CYJ - YJ_Wedding 히어로 스크롤 안내 표시 >>*/
-  .hero-scroll-hint{position:absolute;z-index:1;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:2px;
-    color:#fff;font-size:.625rem;letter-spacing:.12em;opacity:0;transition:opacity .8s ease;pointer-events:none;}
+  .hero-scroll-hint{position:fixed;z-index:30;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:2px;
+    color:#fff;font-size:.625rem;letter-spacing:.12em;text-shadow:0 1px 4px rgba(0,0,0,.35);opacity:0;transition:opacity .8s ease;pointer-events:none;}
   .hero-scroll-hint.is-visible{opacity:.45;}
   .hero-scroll-hint i{display:block;width:6px;height:6px;border-right:1px solid #fff;border-bottom:1px solid #fff;transform:rotate(45deg);}
   /*//2026.12.09 by CYJ - YJ_Wedding 히어로 스크롤 안내 표시 <<*/
@@ -397,6 +397,11 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
   .acc-row .who{ font-size:.75rem; color:var(--ink-soft); }
   .acc-row .num{ font-size:.75rem; font-weight:400; color:var(--ink-soft); }
   .copy-btn{ font-size:.75rem; color:var(--ink); border:1px solid var(--paper-deep); padding:5px 10px; border-radius:8px; background:var(--paper); }
+  /*//2026.12.09 by CYJ - YJ_Wedding 계좌 은행 마크 >>*/
+  .bank-mark{display:inline-block;width:14px;height:14px;margin-right:5px;vertical-align:-3px;opacity:.5;background:center/contain no-repeat;}
+  .bank-kb{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><rect width='20' height='20' rx='4' fill='%23FFBC00'/><text x='10' y='14' font-family='Arial' font-weight='700' font-size='10' text-anchor='middle' fill='%234D4D4D'>KB</text></svg>");}
+  .bank-woori{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><rect width='20' height='20' rx='4' fill='%230067AC'/><text x='10' y='14.5' font-family='Arial' font-weight='700' font-size='11' text-anchor='middle' fill='%23fff'>W</text></svg>");}
+  /*//2026.12.09 by CYJ - YJ_Wedding 계좌 은행 마크 <<*/
   .acc-btns{ display:flex; gap:6px; flex-shrink:0; }
   .toss-btn{
     font-size:.75rem; color:#fff; background:#6F8FC4; padding:5px 10px; border-radius:8px; /*//2026.12.09 by CYJ - YJ_Wedding 토스 버튼 색상 톤다운*/
@@ -800,9 +805,9 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
       <button class="acc-card-head" onclick="toggleAccCard(this)">신랑측 계좌번호 <span class="arrow">▾</span></button>
       <div class="acc-body">
         <div class="acc-rows">
-          <div class="acc-row"><div><div class="who">신랑 최연준</div><div class="num">우리 1002-244-631106</div></div><div class="acc-btns"><button class="copy-btn" onclick="copyText('우리 1002-244-631106','계좌번호가 복사되었습니다')">복사</button><a class="toss-btn" href="https://toss.me/TOSS_ID_GROOM" target="_blank" rel="noopener">토스</a></div></div>
-          <div class="acc-row"><div><div class="who">부친 최일림</div><div class="num">우리은행 091-253469-02-004</div></div><button class="copy-btn" onclick="copyText('우리은행 091-253469-02-004','계좌번호가 복사되었습니다')">복사</button></div>
-          <div class="acc-row"><div><div class="who">모친 고경애</div><div class="num">우리 1002-333-444444</div></div><button class="copy-btn" onclick="copyText('우리 1002-333-444444','계좌번호가 복사되었습니다')">복사</button></div>
+          <div class="acc-row"><div><div class="who">신랑 최연준</div><div class="num"><span class="bank-mark bank-woori" aria-hidden="true"></span>우리 1002-244-631106</div></div><div class="acc-btns"><button class="copy-btn" onclick="copyText('우리 1002-244-631106','계좌번호가 복사되었습니다')">복사</button><a class="toss-btn" href="supertoss://send?bank=우리은행&accountNo=1002244631106&origin=qr">토스</a></div></div>
+          <div class="acc-row"><div><div class="who">부친 최일림</div><div class="num"><span class="bank-mark bank-woori" aria-hidden="true"></span>우리 091-253469-02-004</div></div><div class="acc-btns"><button class="copy-btn" onclick="copyText('우리 091-253469-02-004','계좌번호가 복사되었습니다')">복사</button><a class="toss-btn" href="supertoss://send?bank=우리은행&accountNo=09125346902004&origin=qr">토스</a></div></div>
+          <div class="acc-row"><div><div class="who">모친 고경애</div><div class="num"><span class="bank-mark bank-woori" aria-hidden="true"></span>우리 1002-333-444444</div></div><button class="copy-btn" onclick="copyText('우리 1002-333-444444','계좌번호가 복사되었습니다')">복사</button></div>
         </div>
       </div>
     </div>
@@ -810,9 +815,9 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
       <button class="acc-card-head" onclick="toggleAccCard(this)">신부측 계좌번호 <span class="arrow">▾</span></button>
       <div class="acc-body">
         <div class="acc-rows">
-          <div class="acc-row"><div><div class="who">신부 김유진</div><div class="num">국민 02220104247008</div></div><div class="acc-btns"><button class="copy-btn" onclick="copyText('국민 02220104247008','계좌번호가 복사되었습니다')">복사</button><a class="toss-btn" href="https://toss.me/TOSS_ID_BRIDE" target="_blank" rel="noopener">토스</a></div></div>
-          <div class="acc-row"><div><div class="who">부친 김동수</div><div class="num">국민 465102-01-030236</div></div><button class="copy-btn" onclick="copyText('국민 465102-01-030236','계좌번호가 복사되었습니다')">복사</button></div>
-          <div class="acc-row"><div><div class="who">모친 김은숙</div><div class="num">국민 022202-04-055293</div></div><button class="copy-btn" onclick="copyText('국민 022202-04-055293','계좌번호가 복사되었습니다')">복사</button></div>
+          <div class="acc-row"><div><div class="who">신부 김유진</div><div class="num"><span class="bank-mark bank-kb" aria-hidden="true"></span>국민 022201-04-247008</div></div><div class="acc-btns"><button class="copy-btn" onclick="copyText('국민 022201-04-247008','계좌번호가 복사되었습니다')">복사</button><a class="toss-btn" href="supertoss://send?bank=국민은행&accountNo=02220104247008&origin=qr">토스</a></div></div>
+          <div class="acc-row"><div><div class="who">부친 김동수</div><div class="num"><span class="bank-mark bank-kb" aria-hidden="true"></span>국민 465102-01-030236</div></div><div class="acc-btns"><button class="copy-btn" onclick="copyText('국민 465102-01-030236','계좌번호가 복사되었습니다')">복사</button><a class="toss-btn" href="supertoss://send?bank=국민은행&accountNo=46510201030236&origin=qr">토스</a></div></div>
+          <div class="acc-row"><div><div class="who">모친 김은숙</div><div class="num"><span class="bank-mark bank-kb" aria-hidden="true"></span>국민 022202-04-055293</div></div><div class="acc-btns"><button class="copy-btn" onclick="copyText('국민 022202-04-055293','계좌번호가 복사되었습니다')">복사</button><a class="toss-btn" href="supertoss://send?bank=국민은행&accountNo=02220204055293&origin=qr">토스</a></div></div>
         </div>
       </div>
     </div>
@@ -1013,19 +1018,35 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
 (function heroScrollHint(){
   const root=document.documentElement;
   const hint=document.getElementById('heroScrollHint');
-  if(!hint) return;
-  let started=false, hintTimer, scrollTimer;
-  function cancel(){clearTimeout(hintTimer);clearTimeout(scrollTimer);hint.classList.remove('is-visible');}
+  const heroPhoto=document.querySelector('.hero-photo');
+  if(!hint || !heroPhoto) return;
+  let started=false, cancelled=false, hintReady=false, scrolling=false, hintTimer, scrollTimer, frame;
+  const inHero=()=>window.scrollY<heroPhoto.offsetHeight*.5;
+  function updateHint(){hint.classList.toggle('is-visible',hintReady && !scrolling && !cancelled && inHero());}
+  function cancel(){
+    cancelled=true;clearTimeout(hintTimer);clearTimeout(scrollTimer);cancelAnimationFrame(frame);
+    hint.classList.remove('is-visible');
+  }
+  function slowScroll(){
+    scrolling=true;updateHint();
+    let y=window.scrollY,last=performance.now();
+    function step(now){
+      if(cancelled) return;
+      y+=Math.min(now-last,50)*.022;last=now; // 초당 약 22px로 천천히 이동
+      window.scrollTo(0,y);
+      if(window.scrollY<Math.floor(y)-2) return; // 페이지 끝에 도달
+      frame=requestAnimationFrame(step);
+    }
+    frame=requestAnimationFrame(step);
+  }
   function start(){
     if(started) return;
     started=true;
-    hintTimer=setTimeout(()=>{if(window.scrollY<10) hint.classList.add('is-visible');},2000);
-    scrollTimer=setTimeout(()=>{
-      hint.classList.remove('is-visible');
-      if(window.scrollY<10) window.scrollTo({top:Math.round(window.innerHeight*.25),behavior:'smooth'});
-    },3000);
+    hintTimer=setTimeout(()=>{hintReady=true;updateHint();},1000);
+    scrollTimer=setTimeout(()=>{if(!cancelled && window.scrollY<10) slowScroll();},3000);
   }
-  ['wheel','touchstart','keydown','mousedown'].forEach(type=>window.addEventListener(type,cancel,{once:true,passive:true}));
+  ['wheel','touchstart','pointerdown','keydown','mousedown'].forEach(type=>window.addEventListener(type,cancel,{once:true,passive:true}));
+  document.addEventListener('scroll',updateHint,{passive:true});
   document.addEventListener('paperintrocomplete',start,{once:true});
   if(!root.classList.contains('intro-active')) start();
 })();
