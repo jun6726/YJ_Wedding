@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="format-detection" content="telephone=no,address=no,email=no"> <!--//2026.12.09 by CYJ - YJ_Wedding 계좌번호 자동 링크 제거-->
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"> <!--//2026.12.09 by CYJ - YJ_Wedding 확대 축소 방지-->
 <script>
 /* 새로고침 시 브라우저가 이전 스크롤 위치를 자동 복원하면서 페이지 중간부터 보이는 현상 방지 */
 if('scrollRestoration' in history){ history.scrollRestoration = 'manual'; }
@@ -92,6 +92,7 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
     -webkit-font-smoothing:antialiased;
     -webkit-text-size-adjust:100%;text-size-adjust:100%;
   }
+  html,body{ touch-action:pan-x pan-y; } /*//2026.12.09 by CYJ - YJ_Wedding 확대 축소 방지*/
   body{ position:relative; }
   @media (prefers-reduced-motion: reduce){
     /* 지정한 세 효과는 원래 속도를 유지하고, 나머지 효과는 설정을 따름. */
@@ -1385,6 +1386,13 @@ document.addEventListener('click',event=>{
   },2000);
 });
 //2026.12.09 by CYJ - YJ_Wedding 토스 버튼 계좌 복사 후 토스 앱 송금 화면 연결 <<
+
+//2026.12.09 by CYJ - YJ_Wedding 확대 축소 방지 >>
+['gesturestart','gesturechange','gestureend'].forEach(type=>document.addEventListener(type,event=>event.preventDefault())); // iOS 핀치
+document.addEventListener('touchmove',event=>{if(event.touches.length>1) event.preventDefault();},{passive:false}); // 사파리 두 손가락 확대 보강
+document.addEventListener('wheel',event=>{if(event.ctrlKey) event.preventDefault();},{passive:false}); // 데스크톱 Ctrl+휠
+document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey) && ['+','=','-','_','0'].includes(event.key)) event.preventDefault();});
+//2026.12.09 by CYJ - YJ_Wedding 확대 축소 방지 <<
 
 function copyText(text, msg){
   if(navigator.clipboard){
