@@ -192,7 +192,7 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
     .hero-quote{font-size:calc(clamp(3.3rem,15vw,4rem) - 10px);}
   }
   /*//2026.12.09 by CYJ - YJ_Wedding 히어로 스크롤 안내 표시 >>*/
-  .hero-scroll-hint{position:fixed;z-index:30;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:2px;
+  .hero-scroll-hint{position:fixed;z-index:170;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:2px;
     color:#fff;font-size:.625rem;letter-spacing:.12em;text-shadow:0 1px 4px rgba(0,0,0,.35);opacity:0;transition:opacity .8s ease;pointer-events:none;}
   .hero-scroll-hint.is-visible{opacity:.45;}
   .hero-scroll-hint i{display:block;width:6px;height:6px;border-right:1px solid #fff;border-bottom:1px solid #fff;transform:rotate(45deg);}
@@ -614,6 +614,9 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
 </head>
 <body>
 
+<!--//2026.12.09 by CYJ - YJ_Wedding 히어로 스크롤 안내 표시 >>-->
+<div class="hero-scroll-hint" id="heroScrollHint" aria-hidden="true"><span>scroll</span><i></i></div>
+<!--//2026.12.09 by CYJ - YJ_Wedding 히어로 스크롤 안내 표시 <<-->
 <div class="paper-intro" id="paperIntro" role="img" aria-label="연준과 유진의 종이 하트 청첩장 인트로">
   <div class="intro-composition">
   <div class="intro-stack">
@@ -654,9 +657,6 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
   <!-- HERO -->
   <section class="hero" aria-label="최연준과 김유진의 결혼식">
     <div class="hero-photo">
-      <!--//2026.12.09 by CYJ - YJ_Wedding 히어로 스크롤 안내 표시 >>-->
-      <div class="hero-scroll-hint" id="heroScrollHint" aria-hidden="true"><span>scroll</span><i></i></div>
-      <!--//2026.12.09 by CYJ - YJ_Wedding 히어로 스크롤 안내 표시 <<-->
       <div class="hero-content">
         <div class="hero-quote" id="heroQuote" aria-label="Happy Wedding Day"><span aria-hidden="true"><span class="hero-title-word">Happy</span></span><span aria-hidden="true"><span class="hero-title-word">Wedding</span></span><span aria-hidden="true"><span class="hero-title-word">Day</span></span></div>
         <div class="hero-info">
@@ -807,7 +807,7 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
         <div class="acc-rows">
           <div class="acc-row"><div><div class="who">신랑 최연준</div><div class="num"><span class="bank-mark bank-woori" aria-hidden="true"></span>우리 1002-244-631106</div></div><div class="acc-btns"><button class="copy-btn" onclick="copyText('우리 1002-244-631106','계좌번호가 복사되었습니다')">복사</button><a class="toss-btn" href="supertoss://send?bank=우리은행&accountNo=1002244631106&origin=qr">토스</a></div></div>
           <div class="acc-row"><div><div class="who">부친 최일림</div><div class="num"><span class="bank-mark bank-woori" aria-hidden="true"></span>우리 091-253469-02-004</div></div><div class="acc-btns"><button class="copy-btn" onclick="copyText('우리 091-253469-02-004','계좌번호가 복사되었습니다')">복사</button><a class="toss-btn" href="supertoss://send?bank=우리은행&accountNo=09125346902004&origin=qr">토스</a></div></div>
-          <div class="acc-row"><div><div class="who">모친 고경애</div><div class="num"><span class="bank-mark bank-woori" aria-hidden="true"></span>우리 1002-333-444444</div></div><button class="copy-btn" onclick="copyText('우리 1002-333-444444','계좌번호가 복사되었습니다')">복사</button></div>
+          <div class="acc-row"><div><div class="who">모친 고경애</div><div class="num"><span class="bank-mark bank-woori" aria-hidden="true"></span>우리 3450-917-8702001</div></div><button class="copy-btn" onclick="copyText('우리 3450-917-8702001','계좌번호가 복사되었습니다')">복사</button></div>
         </div>
       </div>
     </div>
@@ -1020,35 +1020,36 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
   const hint=document.getElementById('heroScrollHint');
   const heroPhoto=document.querySelector('.hero-photo');
   if(!hint || !heroPhoto) return;
-  let started=false, cancelled=false, hintReady=false, scrolling=false, hintTimer, scrollTimer, frame;
+  let started=false, cancelled=false, scrolling=false, scrollTimer, frame;
   const inHero=()=>window.scrollY<heroPhoto.offsetHeight*.5;
-  function updateHint(){hint.classList.toggle('is-visible',hintReady && !scrolling && !cancelled && inHero());}
+  function updateHint(){hint.classList.toggle('is-visible',started && !scrolling && !cancelled && inHero());}
   function cancel(){
-    cancelled=true;clearTimeout(hintTimer);clearTimeout(scrollTimer);cancelAnimationFrame(frame);
+    cancelled=true;clearTimeout(scrollTimer);cancelAnimationFrame(frame);
     hint.classList.remove('is-visible');
   }
   function slowScroll(){
     scrolling=true;updateHint();
-    let y=window.scrollY,last=performance.now();
+    const scroller=document.scrollingElement||root;
+    let y=scroller.scrollTop,last=performance.now();
     function step(now){
       if(cancelled) return;
       y+=Math.min(now-last,50)*.022;last=now; // 초당 약 22px로 천천히 이동
-      window.scrollTo(0,y);
-      if(window.scrollY<Math.floor(y)-2) return; // 페이지 끝에 도달
+      if(y>=scroller.scrollHeight-window.innerHeight) return; // 페이지 끝에 도달
+      scroller.scrollTop=y;
       frame=requestAnimationFrame(step);
     }
     frame=requestAnimationFrame(step);
   }
+  // 히어로 타이틀이 모두 그려지면 즉시 안내 표시, 1.5초 뒤 자동 스크롤 시작
   function start(){
-    if(started) return;
-    started=true;
-    hintTimer=setTimeout(()=>{hintReady=true;updateHint();},1000);
-    scrollTimer=setTimeout(()=>{if(!cancelled && window.scrollY<10) slowScroll();},3000);
+    if(started || cancelled) return;
+    started=true;updateHint();
+    ['wheel','touchstart','pointerdown','keydown','mousedown'].forEach(type=>window.addEventListener(type,cancel,{once:true,passive:true}));
+    scrollTimer=setTimeout(()=>{if(!cancelled && window.scrollY<10) slowScroll();},1500);
   }
-  ['wheel','touchstart','pointerdown','keydown','mousedown'].forEach(type=>window.addEventListener(type,cancel,{once:true,passive:true}));
   document.addEventListener('scroll',updateHint,{passive:true});
-  document.addEventListener('paperintrocomplete',start,{once:true});
-  if(!root.classList.contains('intro-active')) start();
+  document.addEventListener('herotitledone',start,{once:true});
+  if(!root.classList.contains('hero-title-typing') && !root.classList.contains('intro-active')) start();
 })();
 /*//2026.12.09 by CYJ - YJ_Wedding 히어로 스크롤 안내 표시 및 자동 스크롤 <<*/
 
@@ -1062,6 +1063,7 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
     clearTimeout(timer);
     root.classList.remove('hero-title-typing');
     words.forEach(word=>word.style.removeProperty('clip-path'));
+    document.dispatchEvent(new Event('herotitledone')); //2026.12.09 by CYJ - YJ_Wedding 히어로 타이틀 완료 알림
   }
   function start(){
     if(started) return;
