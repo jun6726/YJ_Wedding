@@ -112,7 +112,8 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
   .section-copy{font-size:.9375rem;line-height:1.95;color:var(--ink-soft);text-align:center;margin-bottom:26px;}
   .divider{display:none;}
   .reference-button{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:12px 16px;
-    border-radius:5px;background:var(--blush);color:#fff;font-size:.875rem;font-weight:400;}
+    border-radius:5px;background:var(--blush);color:#fff;font-size:.875rem;font-weight:400;
+    text-shadow:-1px -1px 0 #A9A2A6,1px -1px 0 #A9A2A6,-1px 1px 0 #A9A2A6,1px 1px 0 #A9A2A6,0 -1px 0 #A9A2A6,0 1px 0 #A9A2A6,-1px 0 0 #A9A2A6,1px 0 0 #A9A2A6; /*//2026.12.09 by CYJ - YJ_Wedding 버튼 글자 회색 테두리*/}
 
   /* 종이 사진과 각 사진 옆 하트가 함께 등장한 뒤 메인 사진으로 전환. */
   .paper-intro{display:none;position:fixed;inset:0;margin:0 auto;max-width:430px;height:100vh;height:100svh;
@@ -475,6 +476,7 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
   .snap-upload-btn{
     display:block; text-align:center; background:var(--blush); color:#fff;
     font-size:.875rem; font-weight:400; padding:14px 0; border-radius:5px; cursor:pointer;
+    text-shadow:-1px -1px 0 #A9A2A6,1px -1px 0 #A9A2A6,-1px 1px 0 #A9A2A6,1px 1px 0 #A9A2A6,0 -1px 0 #A9A2A6,0 1px 0 #A9A2A6,-1px 0 0 #A9A2A6,1px 0 0 #A9A2A6; /*//2026.12.09 by CYJ - YJ_Wedding 버튼 글자 회색 테두리*/
     transition: opacity .2s ease;
   }
   .snap-upload-btn.uploading{ opacity:.6; pointer-events:none; }
@@ -1897,8 +1899,8 @@ const toggleAccCard = toggleAcc;
 
 /* ---------------- Supabase 연결 ---------------- */
 /* TODO: 아래 두 값을 본인 Supabase 프로젝트 값으로 바꿔주세요 (Project Settings > API) */
-const SUPABASE_URL = 'https://fddqfomhfnzshgwopjqa.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZkZHFmb21oZm56c2hnd29wanFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUxODcyMjMsImV4cCI6MjEwMDc2MzIyM30.Wnh0KsJf4uYMb9AVbMiH_yiToBPnGMd-GvXe4KsKEFg';
+const SUPABASE_URL = 'https://iybqazrqelxgqpffstte.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_oi69YZu6Dk-UbU492r-S2g_fKtsCKiH';
 const sb = (SUPABASE_URL.startsWith('http'))
   ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
