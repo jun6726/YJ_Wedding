@@ -316,6 +316,10 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
   }
   .lb-like-btn .ic{ font-size:1.625rem; line-height:1; filter:drop-shadow(0 1px 4px rgba(0,0,0,.5)); transition:transform .15s ease; }
   .lb-like-btn.liked .ic{ transform:scale(1.1); }
+  /*//2026.12.10 by CYJ - YJ_Wedding 갤러리 좋아요·댓글 아이콘 인스타그램 스타일 >>*/
+  .ig-icon{ display:block; width:28px; height:28px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .lb-like-btn.liked .ig-icon{ fill:#FF3040; stroke:#FF3040; }
+  /*//2026.12.10 by CYJ - YJ_Wedding 갤러리 좋아요·댓글 아이콘 인스타그램 스타일 <<*/
   .lb-comment-btn .ic{ font-size:1.5rem; line-height:1; filter:drop-shadow(0 1px 4px rgba(0,0,0,.5)); }
   .lb-comment-panel{
     position:absolute; left:0; right:0; bottom:0; z-index:5;
@@ -1783,10 +1787,10 @@ function buildLightboxDOM(){
       <div class="ph"><img id="lightboxMainImg" alt="갤러리 사진" decoding="async"></div>
       <div class="lb-actions">
         <button class="lb-like-btn" id="lbLikeBtn" onclick="toggleGalleryLike()">
-          <span class="ic">♡</span><span id="lbLikeCount">0</span>
+          <span class="ic"><svg class="ig-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.7S3 15.4 3 8.9C3 6.2 5.1 4 7.7 4c1.7 0 3.4.9 4.3 2.4C12.900 4.900 14.600 4 16.300 4 18.900 4 21 6.200 21 8.900c0 6.500-9 11.800-9 11.800z"/></svg></span><span id="lbLikeCount">0</span>
         </button>
         <button class="lb-comment-btn" id="lbCommentBtn" onclick="openGalleryComments()">
-          <span class="ic">💬</span><span id="lbCommentCount">0</span>
+          <span class="ic"><svg class="ig-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.656 17.008a9.993 9.993 0 1 0-3.59 3.615L22 22Z"/></svg></span><span id="lbCommentCount">0</span>
         </button>
       </div>
       <div class="lightbox-thumbs" id="lightboxThumbs">${thumbs}</div>
@@ -2198,7 +2202,6 @@ function updateGalleryLikeView(){
   const photo = galleryStorageKey(lbIndex);
   const liked = galleryLikedByMe.has(photo);
   btn.classList.toggle('liked', liked);
-  btn.querySelector('.ic').textContent = liked ? '♥' : '♡';
   document.getElementById('lbLikeCount').textContent = galleryLikeCounts[photo] || 0;
 }
 async function toggleGalleryLike(){
