@@ -284,11 +284,15 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
     position:fixed; inset:0; background:rgba(20,17,14,.92); z-index:200;
     overscroll-behavior:contain;
   }
-  .lightbox .ph{
-    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    color:#fff; font-size:0.75rem; touch-action:none;
+  /* //2026.12.11 by CYJ - YJ_Wedding 갤러리 크게 보기 드래그와 한 장씩 넘기기 >> */
+  .lightbox-viewport{ position:absolute; inset:0; overflow:hidden; touch-action:none; }
+  .lightbox-track{
+    display:flex; width:100%; height:100%; transform:translate3d(-100%,0,0);
+    will-change:transform;
   }
-  .lightbox .ph img{ width:100%; height:100%; object-fit:contain; }
+  .lightbox-track .ph{ flex:0 0 100%; min-width:0; height:100%; }
+  .lightbox-track img{ display:block; width:100%; height:100%; object-fit:contain; user-select:none; pointer-events:none; }
+  /* //2026.12.11 by CYJ - YJ_Wedding 갤러리 크게 보기 드래그와 한 장씩 넘기기 << */
   .lightbox-close{ position:absolute; top:24px; right:28px; font-size:1.375rem; color:#fff; z-index:2; }
   .lightbox-thumbs{
     position:absolute; left:0; right:0; bottom:0; z-index:2;
@@ -1730,7 +1734,6 @@ function setGalleryView(view){
 
 }
 let lbIndex = 0;
-let lightboxImageVersion=0;
 const galleryLargeRequests=new Map();
 function prepareGalleryLarge(index, priority='low'){
   const filename=galleryPhotos[index];
@@ -1761,10 +1764,6 @@ function prepareGalleryLarge(index, priority='low'){
   while(galleryLargeRequests.size>6) galleryLargeRequests.delete(galleryLargeRequests.keys().next().value);
   return entry;
 }
-function warmGalleryLargeNeighbors(index){
-  const count=galleryPhotos.length;
-  [index+1,index+2,index-1].forEach(i=>prepareGalleryLarge((i+count)%count));
-}
 function openLightbox(i){
   lbIndex = i;
   const root = document.getElementById('lightboxRoot');
@@ -1784,7 +1783,15 @@ function buildLightboxDOM(){
   root.innerHTML = `
     <div class="lightbox" id="lightboxSwipeArea">
       <button class="lightbox-close" onclick="closeLightbox()">✕</button>
-      <div class="ph"><img id="lightboxMainImg" alt="갤러리 사진" decoding="async"></div>
+      <!-- //2026.12.11 by CYJ - YJ_Wedding 갤러리 크게 보기 드래그와 한 장씩 넘기기 >> -->
+      <div class="lightbox-viewport">
+        <div class="lightbox-track">
+          <div class="ph" aria-hidden="true"><img alt="" decoding="async" draggable="false"></div>
+          <div class="ph"><img alt="" decoding="async" draggable="false"></div>
+          <div class="ph" aria-hidden="true"><img alt="" decoding="async" draggable="false"></div>
+        </div>
+      </div>
+      <!-- //2026.12.11 by CYJ - YJ_Wedding 갤러리 크게 보기 드래그와 한 장씩 넘기기 << -->
       <div class="lb-actions">
         <button class="lb-like-btn" id="lbLikeBtn" onclick="toggleGalleryLike()">
           <span class="ic"><svg class="ig-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.7S3 15.4 3 8.9C3 6.2 5.1 4 7.7 4c1.7 0 3.4.9 4.3 2.4C12.900 4.900 14.600 4 16.300 4 18.900 4 21 6.200 21 8.900c0 6.500-9 11.800-9 11.800z"/></svg></span><span id="lbLikeCount">0</span>
@@ -1816,20 +1823,25 @@ function buildLightboxDOM(){
 }
 function updateLightboxView(){
   const root = document.getElementById('lightboxRoot');
-  const mainImg = document.getElementById('lightboxMainImg');
-  if(mainImg){
-    const version=++lightboxImageVersion;
-    const index=lbIndex;
-    const prepared=prepareGalleryLarge(index,'high');
-    mainImg.fetchPriority = 'high';
-    mainImg.src = prepared.ready ? prepared.src : photoSrc(galleryPhotos[index],'thumbs');
-    mainImg.alt = '갤러리 사진 ' + (lbIndex+1);
+  //2026.12.11 by CYJ - YJ_Wedding 갤러리 크게 보기 드래그와 한 장씩 넘기기 >>
+  const track = root.querySelector('.lightbox-track');
+  track.getAnimations().forEach(animation=>animation.cancel());
+  track.style.transform = '';
+  Array.from(track.children).forEach((slide, position)=>{
+    const index = (lbIndex + position - 1 + galleryPhotos.length) % galleryPhotos.length;
+    const image = slide.firstElementChild;
+    image.fetchPriority = position === 1 ? 'high' : 'low';
+    slide.setAttribute('aria-hidden', String(position !== 1));
+    if(image.dataset.photoIndex === String(index)) return;
+    image.dataset.photoIndex = String(index);
+    image.alt = '갤러리 사진 ' + (index + 1);
+    const prepared = prepareGalleryLarge(index, image.fetchPriority);
+    image.src = prepared.ready ? prepared.src : photoSrc(galleryPhotos[index], 'thumbs');
     prepared.promise.then(source=>{
-      if(version!==lightboxImageVersion || mainImg!==document.getElementById('lightboxMainImg')) return;
-      if(source) mainImg.src=source;
-      warmGalleryLargeNeighbors(index);
+      if(source && image.isConnected && image.dataset.photoIndex === String(index)) image.src = source;
     });
-  }
+  });
+  //2026.12.11 by CYJ - YJ_Wedding 갤러리 크게 보기 드래그와 한 장씩 넘기기 <<
   const thumbEls = root.querySelectorAll('.lightbox-thumbs .thumb');
   thumbEls.forEach((el, i)=> el.classList.toggle('active', i === lbIndex));
   const activeThumb = thumbEls[lbIndex];
@@ -1843,35 +1855,63 @@ function navLightbox(dir){
   updateLightboxView();
 }
 function closeLightbox(){
-  lightboxImageVersion++;
+  document.querySelector('.lightbox-track')?.getAnimations().forEach(animation=>animation.cancel()); //2026.12.11 by CYJ - YJ_Wedding 갤러리 크게 보기 드래그와 한 장씩 넘기기
   document.getElementById('lightboxRoot').innerHTML='';
   document.body.style.overflow = ''; // 본문 스크롤 잠금 해제
 }
 
-/* 스와이프로 이전/다음 사진 넘기기 */
+//2026.12.11 by CYJ - YJ_Wedding 갤러리 크게 보기 드래그와 한 장씩 넘기기 >>
 function attachLightboxSwipe(){
-  const area = document.getElementById('lightboxSwipeArea');
-  if(!area) return;
-  let startX = 0, startY = 0, dx = 0, dy = 0, tracking = false;
-  area.addEventListener('touchstart', (e)=>{
-    if(e.touches.length !== 1) return;
-    startX = e.touches[0].clientX; startY = e.touches[0].clientY;
-    dx = 0; dy = 0; tracking = true;
-  }, { passive:true });
-  area.addEventListener('touchmove', (e)=>{
-    if(!tracking) return;
-    dx = e.touches[0].clientX - startX;
-    dy = e.touches[0].clientY - startY;
-  }, { passive:true });
-  area.addEventListener('touchend', ()=>{
-    if(!tracking) return;
-    tracking = false;
-    const SWIPE_THRESHOLD = 40;
-    if(Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)){
-      navLightbox(dx < 0 ? 1 : -1); // 왼쪽으로 스와이프 → 다음, 오른쪽으로 스와이프 → 이전
-    }
+  const area = document.querySelector('.lightbox-viewport');
+  const track = area.firstElementChild;
+  let drag = null;
+  area.addEventListener('pointerdown', event=>{
+    if(!event.isPrimary || event.button !== 0 || track.getAnimations().length) return;
+    drag = { id:event.pointerId, x:event.clientX, y:event.clientY, axis:null, offset:0 };
+    area.setPointerCapture(event.pointerId);
   });
+  area.addEventListener('pointermove', event=>{
+    if(drag?.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if(!drag.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= 6) {
+      drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    }
+    if(drag.axis !== 'x') return;
+    drag.offset = Math.max(-area.clientWidth, Math.min(area.clientWidth, dx));
+    track.style.transform = `translate3d(calc(-100% + ${drag.offset}px),0,0)`;
+  });
+  function finishLightboxSwipe(event){
+    if(drag?.id !== event.pointerId) return;
+    const offset = drag.offset;
+    drag = null;
+    if(!offset) return;
+    const direction = event.type === 'pointerup' && Math.abs(offset) >= Math.max(40, area.clientWidth * 0.18)
+      ? (offset < 0 ? 1 : -1) : 0;
+    const animation = track.animate([
+      { transform:track.style.transform },
+      { transform:`translate3d(${-(1 + direction) * 100}%,0,0)` }
+    ], {
+      duration:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260,
+      easing:'cubic-bezier(.22,.7,.25,1)',
+      fill:'forwards'
+    });
+    animation.onfinish = ()=>{
+      if(!track.isConnected) return;
+      if(direction){
+        // 방금 들어온 사진의 요소를 중앙으로 옮겨 로딩 화면이 다시 보이지 않게 한다.
+        if(direction > 0) track.append(track.firstElementChild);
+        else track.prepend(track.lastElementChild);
+        navLightbox(direction);
+      } else {
+        track.style.transform = '';
+        animation.cancel();
+      }
+    };
+  }
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type=>area.addEventListener(type, finishLightboxSwipe));
 }
+//2026.12.11 by CYJ - YJ_Wedding 갤러리 크게 보기 드래그와 한 장씩 넘기기 <<
 
 
 
