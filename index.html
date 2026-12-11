@@ -1041,22 +1041,33 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
   function slowScroll(){
     scrolling=true;updateHint();
     const scroller=document.scrollingElement||root;
-    //2026.12.09 by CYJ - YJ_Wedding 자동 스크롤 부드럽게 개선 >>
-    // 시작 가속(1.2초)과 기기 픽셀 단위 위치 보정으로 모바일에서 끊겨 보이는 현상을 줄임.
-    const dpr=window.devicePixelRatio||1,startY=scroller.scrollTop;
-    let startTime=0,traveled=0,last=0;
+    //2026.12.12 by CYJ - YJ_Wedding 자동 스크롤 끊김 제거(프레임마다 일정한 간격으로 이동) >>
+    // 스크롤 위치는 CSS px 정수 단위로만 움직이므로 프레임당 0.7px처럼 소수 이동이면 0/1px이 불규칙하게 섞여 끊겨 보임.
+    // 화면 주사율을 먼저 재고, 일정한 프레임 수마다 정확히 1px씩 이동해 간격을 고르게 한다. (시작 1.2초는 서서히 가속)
+    const startY=scroller.scrollTop,samples=[];
+    let startTime=0,traveled=0,last=0,frameMs=1000/60,framesPerPx=1;
     function step(now){
       if(cancelled) return;
-      if(!startTime){startTime=last=now;}
-      const dt=Math.min(now-last,34);last=now;
+      if(!last){last=now;frame=requestAnimationFrame(step);return;}
+      const gap=now-last;last=now;
+      if(samples.length<12){ // 주사율 측정(약 0.2초, 이동 없음)
+        samples.push(gap);
+        if(samples.length===12){
+          frameMs=samples.slice().sort((x,y)=>x-y)[6];
+          framesPerPx=Math.max(1,Math.round(1000/frameMs/48)); // 초당 약 40~60px
+          startTime=now;
+        }
+        frame=requestAnimationFrame(step);return;
+      }
+      const frames=Math.min(3,Math.max(1,Math.round(gap/frameMs))); // 프레임이 밀리면 밀린 만큼 따라잡음
       const ramp=Math.min(1,(now-startTime)/1200);
-      traveled+=dt*.044*(ramp*ramp*(3-2*ramp)); // 초당 최대 약 44px
-      const y=Math.round((startY+traveled)*dpr)/dpr;
+      traveled+=frames/framesPerPx*(ramp*ramp*(3-2*ramp));
+      const y=startY+Math.floor(traveled);
       if(y>=scroller.scrollHeight-window.innerHeight) return; // 페이지 끝에 도달
-      scroller.scrollTop=y;
+      if(y!==scroller.scrollTop) scroller.scrollTop=y;
       frame=requestAnimationFrame(step);
     }
-    //2026.12.09 by CYJ - YJ_Wedding 자동 스크롤 부드럽게 개선 <<
+    //2026.12.12 by CYJ - YJ_Wedding 자동 스크롤 끊김 제거(프레임마다 일정한 간격으로 이동) <<
     frame=requestAnimationFrame(step);
   }
   // 히어로 타이틀이 모두 그려지면 즉시 안내 표시, 1.5초 뒤 자동 스크롤 시작
