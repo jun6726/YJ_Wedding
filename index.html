@@ -1170,14 +1170,14 @@ document.documentElement.classList.add('intro-active','hero-title-typing');
   function render(now){
     if(!running) return;
     frame=requestAnimationFrame(render);
-    if(lastTime && now-lastTime<1000/30) return;
-    const dt=lastTime?Math.min((now-lastTime)/1000,.08):0;lastTime=now;
+    const dt=lastTime?Math.min((now-lastTime)/1000,.05):0;lastTime=now; //2026.12.12 by CYJ - YJ_Wedding 벚꽃 애니메이션 부드럽게 (30fps 제한 제거)
     context.clearRect(0,0,width,height);
     petals.forEach(p=>{
       p.age+=dt;p.y+=p.speed*dt;p.x+=p.drift*dt;p.angle+=p.turn*dt;
       if(p.y>height+30 || p.x>width+50 || p.x< -50) Object.assign(p,petal(false,p.spriteIndex));
       const x=p.x+Math.sin(p.age*.75+p.phase)*p.sway;
-      context.save();context.globalAlpha=p.opacity;
+      const edge=Math.min(1,Math.max(0,(p.y+20)/60),Math.max(0,(height+30-p.y)/60)); //2026.12.12 by CYJ - YJ_Wedding 벚꽃 애니메이션 부드럽게 (등장·퇴장 페이드)
+      context.save();context.globalAlpha=p.opacity*edge; //2026.12.12 by CYJ - YJ_Wedding 벚꽃 애니메이션 부드럽게
       context.translate(x,p.y);context.rotate(p.angle);
       context.scale(.48+Math.abs(Math.cos(p.age*.7+p.phase))*.52,1);
       context.drawImage(p.sprite,-p.size/2,-p.size/2,p.size,p.size);
@@ -1761,7 +1761,7 @@ function prepareGalleryLarge(index, priority='low'){
   galleryLargeRequests.set(filename,entry);
   image.decoding='async';image.fetchPriority=priority;image.src=entry.src;
   // Keep bookkeeping bounded; decoded Image objects are released after each load.
-  while(galleryLargeRequests.size>6) galleryLargeRequests.delete(galleryLargeRequests.keys().next().value);
+  while(galleryLargeRequests.size>10) galleryLargeRequests.delete(galleryLargeRequests.keys().next().value);
   return entry;
 }
 function openLightbox(i){
@@ -1841,11 +1841,16 @@ function updateLightboxView(){
       if(source && image.isConnected && image.dataset.photoIndex === String(index)) image.src = source;
     });
   });
+  [-2, 2, -3, 3].forEach(step=>prepareGalleryLarge((lbIndex + step + galleryPhotos.length) % galleryPhotos.length, 'low')); //2026.12.12 by CYJ - YJ_Wedding 갤러리 크게 보기 슬라이드 깜빡임 제거와 부드러운 넘기기 (이웃 사진 미리 로드)
   //2026.12.11 by CYJ - YJ_Wedding 갤러리 크게 보기 드래그와 한 장씩 넘기기 <<
   const thumbEls = root.querySelectorAll('.lightbox-thumbs .thumb');
   thumbEls.forEach((el, i)=> el.classList.toggle('active', i === lbIndex));
   const activeThumb = thumbEls[lbIndex];
-  if(activeThumb) activeThumb.scrollIntoView({ inline:'center', block:'nearest' });
+  if(activeThumb){ //2026.12.12 by CYJ - YJ_Wedding 갤러리 크게 보기 슬라이드 깜빡임 제거와 부드러운 넘기기 (화면 전체 스크롤 대신 썸네일 줄만 이동) >>
+    const strip = activeThumb.parentElement;
+    strip.scrollTo({ left:activeThumb.offsetLeft - (strip.clientWidth - activeThumb.offsetWidth) / 2, behavior:strip.dataset.ready ? 'smooth' : 'auto' });
+    strip.dataset.ready = '1';
+  } //2026.12.12 by CYJ - YJ_Wedding 갤러리 크게 보기 슬라이드 깜빡임 제거와 부드러운 넘기기 <<
   document.getElementById('lbCommentPanel').classList.remove('open');
   updateGalleryLikeView();
   updateGalleryCommentCountView();
@@ -1860,14 +1865,14 @@ function closeLightbox(){
   document.body.style.overflow = ''; // 본문 스크롤 잠금 해제
 }
 
-//2026.12.11 by CYJ - YJ_Wedding 갤러리 크게 보기 드래그와 한 장씩 넘기기 >>
+//2026.12.12 by CYJ - YJ_Wedding 갤러리 크게 보기 슬라이드 깜빡임 제거와 부드러운 넘기기 >>
 function attachLightboxSwipe(){
   const area = document.querySelector('.lightbox-viewport');
   const track = area.firstElementChild;
   let drag = null;
   area.addEventListener('pointerdown', event=>{
     if(!event.isPrimary || event.button !== 0 || track.getAnimations().length) return;
-    drag = { id:event.pointerId, x:event.clientX, y:event.clientY, axis:null, offset:0 };
+    drag = { id:event.pointerId, x:event.clientX, y:event.clientY, axis:null, offset:0, lastX:event.clientX, lastTime:event.timeStamp, velocity:0 };
     area.setPointerCapture(event.pointerId);
   });
   area.addEventListener('pointermove', event=>{
@@ -1878,24 +1883,30 @@ function attachLightboxSwipe(){
       drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
     }
     if(drag.axis !== 'x') return;
+    const elapsed = event.timeStamp - drag.lastTime;
+    if(elapsed > 0){ // 손가락 속도(px/ms)를 부드럽게 누적해 빠르게 쓸어 넘기기를 인식
+      drag.velocity = drag.velocity * .6 + ((event.clientX - drag.lastX) / elapsed) * .4;
+      drag.lastX = event.clientX; drag.lastTime = event.timeStamp;
+    }
     drag.offset = Math.max(-area.clientWidth, Math.min(area.clientWidth, dx));
     track.style.transform = `translate3d(calc(-100% + ${drag.offset}px),0,0)`;
   });
   function finishLightboxSwipe(event){
     if(drag?.id !== event.pointerId) return;
-    const offset = drag.offset;
+    const { offset, velocity } = drag;
     drag = null;
     if(!offset) return;
-    const direction = event.type === 'pointerup' && Math.abs(offset) >= Math.max(40, area.clientWidth * 0.18)
+    const width = area.clientWidth;
+    const flick = Math.abs(velocity) >= .5 && Math.abs(offset) >= 12 && Math.sign(velocity) === Math.sign(offset);
+    const direction = event.type === 'pointerup' && (flick || Math.abs(offset) >= Math.max(40, width * .3))
       ? (offset < 0 ? 1 : -1) : 0;
+    const remaining = direction ? width - Math.abs(offset) : Math.abs(offset); // 남은 이동 거리에 비례해 시간 결정
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0
+      : Math.round(Math.max(180, Math.min(340, remaining / Math.max(Math.abs(velocity), .9))));
     const animation = track.animate([
       { transform:track.style.transform },
       { transform:`translate3d(${-(1 + direction) * 100}%,0,0)` }
-    ], {
-      duration:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260,
-      easing:'cubic-bezier(.22,.7,.25,1)',
-      fill:'forwards'
-    });
+    ], { duration, easing:'cubic-bezier(.2,.8,.2,1)', fill:'forwards' });
     animation.onfinish = ()=>{
       if(!track.isConnected) return;
       if(direction){
@@ -1911,7 +1922,7 @@ function attachLightboxSwipe(){
   }
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type=>area.addEventListener(type, finishLightboxSwipe));
 }
-//2026.12.11 by CYJ - YJ_Wedding 갤러리 크게 보기 드래그와 한 장씩 넘기기 <<
+//2026.12.11 by CYJ - YJ_Wedding 갤러리 크게 보기 슬라이드 깜빡임 제거와 부드러운 넘기기 <<
 
 
 
